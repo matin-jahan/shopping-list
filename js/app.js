@@ -488,14 +488,10 @@ function openSettings() {
         'bad'
     ]];
 
-    openModal('Settings', fields, 'Save changes', async function (values) {
-        const uploadedPhoto = await readImage(values.file);
-
-        data.profile.name = values.name.trim();
-        data.profile.photo = uploadedPhoto || data.profile.photo;
+    openModal('Settings', fields, 'Save changes', function (values) {
         data.theme = values.theme;
-
         saveAndRender();
+        showToast('Settings saved');
     }, buttons);
 }
 
