@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Groceries</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <main class="app">
+        <header><button class="glass round" data-a="settings" aria-label="Settings"></button>
+        </header>
+        <div class="title">
+            <h1 id="title"></h1><button class="chev" data-a="menu" aria-label="Choose list"
+                aria-expanded="false"></button>
+            <div id="menu" hidden></div>
+        </div>
+        <div class="badge" aria-live="polite"></div>
+        <input id="search" type="search" placeholder="Search items" aria-label="Search items" hidden>
+        <section id="sheet"></section>
+    </main>
+    <div class="fabs"><button class="fab add" data-a="product" aria-label="Add product"></button><button class="fab cat"
+            data-a="create" aria-label="Add list or category"></button></div>
+    <div class="fade"></div>
+    <div id="toast" role="status"></div>
+    <dialog id="dlg"></dialog>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
