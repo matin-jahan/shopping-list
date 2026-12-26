@@ -17,17 +17,23 @@ git fetch origin
 
 If `origin` already exists, use `git remote -v` to inspect it instead of adding it again.
 
-## 3. Back up the current GitHub main branch
+## 3. Back up the current GitHub history without creating another branch
+
+If the remote branch is `main`:
 
 ```bash
-git push origin origin/main:backup/before-main-rebuild
+git tag backup-before-main-rebuild origin/main
+git push origin backup-before-main-rebuild
 ```
 
-If the remote default branch is called `master`, back it up with:
+If the remote branch is `master`, use `origin/master` in the tag command instead:
 
 ```bash
-git push origin origin/master:backup/before-main-rebuild
+git tag backup-before-main-rebuild origin/master
+git push origin backup-before-main-rebuild
 ```
+
+This keeps a recoverable tag rather than leaving an extra backup branch.
 
 ## 4. Replace the remote main branch with this project's main branch
 
@@ -52,6 +58,6 @@ For GitHub Pages, open **Settings → Pages** and select the same branch with th
 ## Notes
 
 - The archive's local branch is `main` only.
-- The backup branch on GitHub is intentional; it is not part of the project's local branch list.
+- The backup tag on GitHub is intentional; it does not create an additional branch.
 - If GitHub blocks the force push, check whether branch protection or a ruleset prevents force pushes. Do not delete protection blindly; review the rule first.
 - The reconstructed commits document logical project stages. They are newly created commits, not the original historical commits from the old remote repository.
