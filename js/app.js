@@ -116,6 +116,7 @@ function renderHeader() {
 }
 
 // Create the HTML for one product card.
+// Create the HTML for one product card.
 function createProductHTML(product) {
     let imageHTML = '';
 
@@ -133,17 +134,36 @@ function createProductHTML(product) {
         quantityHTML = '<div class="qty">' + escapeHTML(product.qty) + '</div>';
     }
 
+    let priceHTML = '';
+
+    if (
+        product.price !== undefined &&
+        product.price !== null &&
+        product.price !== '' &&
+        Number.isFinite(Number(product.price))
+    ) {
+        const formattedPrice = Number(product.price).toLocaleString('en-US', {
+            maximumFractionDigits: 2
+        });
+
+        priceHTML = '<div class="price">Price: ' + formattedPrice + '</div>';
+    }
+
     const completedClass = product.done ? ' done' : '';
     const checked = product.done ? 'true' : 'false';
 
     return `
         <article class="card${completedClass}" data-id="${escapeHTML(product.id)}">
             ${imageHTML}
+
             <div class="info">
                 <div class="name">${escapeHTML(product.name)}</div>
                 ${quantityHTML}
+                ${priceHTML}
             </div>
+
             <button class="more" data-a="edit" data-id="${escapeHTML(product.id)}" aria-label="Edit ${escapeHTML(product.name)}">•••</button>
+
             <button class="check" role="checkbox" aria-checked="${checked}" aria-label="${escapeHTML(product.name)} bought" data-a="toggle" data-id="${escapeHTML(product.id)}">
                 ${ICON.check}
             </button>
@@ -276,10 +296,12 @@ function getCategoryOptions() {
 }
 
 // Add a new product or edit an existing product.
+// Add a new product or edit an existing product.
 function openProductForm(productId) {
     const existing = productId ? findProduct(productId) : null;
     const currentList = getCurrentList();
     const firstCategory = currentList.categories[0];
+
     const selectedCategory = existing
         ? existing.category.id
         : (data.filter || (firstCategory ? firstCategory.id : ''));
@@ -287,6 +309,7 @@ function openProductForm(productId) {
     const fields = [
         ['name', 'Product name', existing ? existing.product.name : ''],
         ['qty', 'Quantity or weight', existing ? existing.product.qty : ''],
+        ['price', 'Price (optional)', existing ? existing.product.price : '', 'number'],
         ['file', 'Image (optional)', '', 'file'],
         ['cat', 'List and category', selectedCategory, 'select', getCategoryOptions()],
         ['newCat', 'Or new category in this list']
@@ -311,62 +334,83 @@ function openProductForm(productId) {
                 existing.category.products = existing.category.products.filter(function (product) {
                     return product.id !== existing.product.id;
                 });
+
                 saveAndRender();
             },
             'bad'
         ]);
     }
 
-    openModal('' + (existing ? 'Edit product' : 'Add product'), fields, buttonText, async function (values) {
-        const uploadedImage = await readImage(values.file);
-        let targetCategory = null;
+    openModal(
+        existing ? 'Edit product' : 'Add product',
+        fields,
+        buttonText,
+        async function (values) {
+            const uploadedImage = await readImage(values.file);
 
-        for (let i = 0; i < data.lists.length; i++) {
-            for (let j = 0; j < data.lists[i].categories.length; j++) {
-                if (data.lists[i].categories[j].id === values.cat) {
-                    targetCategory = data.lists[i].categories[j];
+            let targetCategory = null;
+
+            for (let i = 0; i < data.lists.length; i++) {
+                for (let j = 0; j < data.lists[i].categories.length; j++) {
+                    if (data.lists[i].categories[j].id === values.cat) {
+                        targetCategory = data.lists[i].categories[j];
+                    }
                 }
             }
-        }
 
-        if (values.newCat.trim() || !targetCategory) {
-            targetCategory = createCategory(values.newCat.trim() || 'Other', '', []);
-            getCurrentList().categories.push(targetCategory);
-        }
+            if (values.newCat.trim() || !targetCategory) {
+                targetCategory = createCategory(
+                    values.newCat.trim() || 'Other',
+                    '',
+                    []
+                );
 
-        let product;
-
-        if (existing) {
-            product = existing.product;
-        } else {
-            product = {
-                id: createId(),
-                done: false,
-                created: Date.now(),
-                img: ''
-            };
-        }
-
-        product.name = values.name.trim();
-        product.qty = values.qty.trim();
-
-        if (uploadedImage) {
-            product.img = uploadedImage;
-        }
-
-        if (!existing || existing.category !== targetCategory) {
-            if (existing) {
-                existing.category.products = existing.category.products.filter(function (item) {
-                    return item.id !== product.id;
-                });
+                getCurrentList().categories.push(targetCategory);
             }
 
-            targetCategory.products.push(product);
-        }
+            let product;
 
-        saveAndRender();
-        showToast(existing ? 'Changes saved' : 'Product added');
-    }, extraButtons);
+            if (existing) {
+                product = existing.product;
+            } else {
+                product = {
+                    id: createId(),
+                    done: false,
+                    created: Date.now(),
+                    img: ''
+                };
+            }
+
+            product.name = values.name.trim();
+            product.qty = values.qty.trim();
+
+            const priceValue = values.price.trim();
+
+            product.price = priceValue === ''
+                ? ''
+                : Number(priceValue);
+
+            if (uploadedImage) {
+                product.img = uploadedImage;
+            }
+
+            if (!existing || existing.category !== targetCategory) {
+                if (existing) {
+                    existing.category.products =
+                        existing.category.products.filter(function (item) {
+                            return item.id !== product.id;
+                        });
+                }
+
+                targetCategory.products.push(product);
+            }
+
+            saveAndRender();
+
+            showToast(existing ? 'Changes saved' : 'Product added');
+        },
+        extraButtons
+    );
 }
 
 // Create a new shopping list.
