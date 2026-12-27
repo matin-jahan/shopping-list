@@ -90,11 +90,13 @@ function openModal(title, fields, confirmText, onSave, extraButtons) {
             }
 
             inputHTML = '<select name="' + name + '">' + optionsHTML + '</select>';
-        } else if (type === 'file') {
-            inputHTML = '<input name="' + name + '" type="file" accept="image/*">';
-        } else {
-            inputHTML = '<input name="' + name + '" type="' + type + '" value="' + escapeHTML(value) + '" maxlength="50">';
-        }
+} else if (type === 'file') {
+    inputHTML = '<input name="' + name + '" type="file" accept="image/*">';
+} else if (type === 'number') {
+    inputHTML = '<input name="' + name + '" type="number" min="0" step="any" inputmode="decimal" value="' + escapeHTML(value) + '">';
+} else {
+    inputHTML = '<input name="' + name + '" type="' + type + '" value="' + escapeHTML(value) + '" maxlength="50">';
+}
 
         fieldsHTML += '<label>' + label + inputHTML + '</label>';
     }

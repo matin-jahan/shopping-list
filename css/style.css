@@ -545,3 +545,17 @@ label :is(input, select) {
         transition: none !important
     }
 }
+/* Product price */
+
+.price {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: 0.1px;
+    line-height: 1.5;
+}
+
+.done .price {
+    opacity: 0.55;
+}
